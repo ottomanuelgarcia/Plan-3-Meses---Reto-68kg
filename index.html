@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Reto 68kg</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Reto 68kg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <!-- Typefaces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Fondos con profundidad real */
+      --bg-main: #080c14;
+      --bg-card: #111827;
+      --bg-glass: rgba(255,255,255,0.04);
+
+      /* Acentos energéticos */
+      --primary: #ff6b2b;
+      --primary-glow: rgba(255, 107, 43, 0.3);
+      --secondary: #00d4ff;
+      --secondary-glow: rgba(0, 212, 255, 0.2);
+
+      /* Estados */
+      --success: #00e676;
+      --danger: #ff3d57;
+
+      /* Tipografía */
+      --text-main: #f0f4ff;
+      --text-muted: #6b7a99;
+
+      /* Bordes sutiles */
+      --border: rgba(255,255,255,0.08);
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+    @media (min-width: 768px) {
+      body { max-width: 1200px; padding-bottom: 20px; }
+      .ejercicios-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+      .bottom-nav { display: none !important; }
+      .desktop-container { padding: 0 32px; }
+      #registro, #historial { max-width: 600px; margin: 0 auto; }
+    }
+    @media (max-width: 767px) {
+      .desktop-container { padding: 0 16px; }
+    }
+
+    /* Animaciones base */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px var(--primary-glow); }
+      50%      { box-shadow: 0 0 40px var(--primary-glow), 0 0 80px var(--primary-glow); }
+    }
+    
+    h2 { font-family: 'Bebas Neue', cursive; font-size: 2.2rem; letter-spacing: 1px; color: var(--text-main); margin-bottom: 16px; margin-top: 32px; }
+    
+    /* MÓDULO 1: HERO / DASHBOARD */
+    .hero-dashboard {
+      position: relative;
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px 24px;
+      border-radius: 0 0 32px 32px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: fadeInUp 0.4s ease-out 0.1s both;
+    }
+    .hero-bg {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 120%; /* Para parallax */
+      background: linear-gradient(to bottom, rgba(8,12,20,0.1) 0%, rgba(8,12,20,0.95) 100%),
+                  url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&q=80') center/cover;
+      z-index: 0;
+      will-change: transform;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .semana-titulo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 80px;
+      line-height: 1;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .fase-nombre {
+      font-size: 1.1rem;
+      color: var(--secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+    }
+    /* Barra de progreso rediseñada */
+    .hero-progress-wrapper {
+      margin-top: 10px;
+      width: 100%;
+    }
+    .progress-labels-top {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .progress-text { 
+      font-size: 0.9rem; 
+      color: var(--text-muted); 
+      font-weight: 500;
+    }
+    .progress-container { 
+      width: 100%; 
+      height: 8px; 
+      background: rgba(255,255,255,0.1); 
+      border-radius: 4px; 
+      position: relative; 
+      /* sin overflow hidden para que el cursor salga */
+    }
+    .progress-fill { 
+      height: 100%; 
+      background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%); 
+      border-radius: 4px;
+      width: 0%; 
+      transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); 
+      position: relative;
+    }
+    .progress-cursor {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255,255,255,0.8);
+    }
+    .progress-labels-bottom {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-family: 'Bebas Neue', cursive;
+      letter-spacing: 1px;
+    }
+
+
+    /* Botones globales */
+    .btn { 
+      border: none; 
+      border-radius: 16px; 
+      padding: 16px 24px; 
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s; 
+      width: 100%; 
+      text-transform: uppercase; 
+      letter-spacing: 1px;
+    }
+    .btn:active { transform: scale(0.93); }
+    .btn-primary { 
+      background: var(--primary); 
+      color: white; 
+      width: 85%; 
+      margin: 0 auto;
+      box-shadow: 0 8px 16px rgba(255, 107, 43, 0.2);
+    }
+    .btn-success { background: var(--success); color: #000; box-shadow: 0 8px 16px rgba(0, 230, 118, 0.2); }
+    .btn-outline { background: transparent; border: 1px solid var(--secondary); color: var(--secondary); margin-top: 16px; }
+
+    /* MÓDULO 3: ENTRENAMIENTO */
+    #entrenamiento { animation: fadeInUp 0.4s ease-out 0.2s both; }
+    .info-entrenamiento { display: flex; justify-content: space-between; margin-bottom: 24px; color: var(--secondary); font-size: 1rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    
+    .ejercicio-card { 
+      background: var(--bg-card); 
+      border-radius: 20px; 
+      border: 1px solid var(--border);
+      text-align: center; 
+      position: relative; 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      margin-bottom: 24px;
+    }
+    .ejercicio-card.completado {
+      border-color: var(--success);
+      animation: pulse-glow 2s infinite;
+      transform: scale(1);
+    }
+    
+    .ej-img-wrapper {
+      position: relative;
+      width: 100%;
+      height: 200px;
+    }
+    @media (min-width: 768px) { .ej-img-wrapper { height: 260px; } }
+    
+    .ej-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: gentlePan 8s alternate infinite ease-in-out;
+    }
+    @keyframes gentlePan {
+      0% { transform: scale(1); object-position: center; }
+      100% { transform: scale(1.1); object-position: top; }
+    }
+    .ej-img-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(to bottom, transparent 0%, var(--bg-card) 100%);
+    }
+    
+    .musculo-tag {
+      position: absolute; 
+      top: 16px; 
+      right: 16px; 
+      background: rgba(0,0,0,0.6); 
+      backdrop-filter: blur(4px);
+      padding: 6px 12px; 
+      border-radius: 8px; 
+      font-size: 0.8rem; 
+      font-weight: 700; 
+      color: var(--secondary); 
+      letter-spacing: 1px;
+      border: 1px solid rgba(0,212,255,0.2);
+      z-index: 2;
+    }
+    
+    .ej-content-wrapper {
+      padding: 0 24px 32px 24px;
+      position: relative;
+      z-index: 2;
+      margin-top: -30px; /* pull content up over gradient */
+    }
+
+    .ejercicio-nombre { font-family: 'Bebas Neue', cursive; font-size: 2.8rem; line-height: 1.1; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+    .ejercicio-cantidad { font-family: 'Bebas Neue', cursive; font-size: 3rem; color: var(--primary); margin-bottom: 24px; line-height: 1; }
+    
+    .timer-gigante { font-family: 'Bebas Neue', cursive; font-size: 5rem; color: var(--secondary); display: none; margin-bottom: 20px; line-height: 1;}
+    
+    .ej-tip {
+      background: rgba(0,212,255,0.06);
+      border-left: 3px solid var(--secondary);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    /* MÓDULO 4: MOTIVACIÓN BANNER */
+    #motivacion-banner { 
+      display: none; 
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 100;
+      background: rgba(255, 107, 43, 0.95); 
+      backdrop-filter: blur(10px);
+      color: white; 
+      padding: 16px 20px; 
+      border-radius: 16px; 
+      text-align: center; 
+      font-weight: 600; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      animation: slideDown 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
+    }
+
+    /* PANTALLA MODAL DE DESCANSO */
+    #rest-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--bg-main);
+      background-image: radial-gradient(circle at center, var(--secondary-glow) 0%, transparent 60%);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .rest-timer-ring {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .rest-ring-svg {
+      position: absolute;
+      top: 0; left: 0;
+      transform: rotate(-90deg);
+      width: 100%; height: 100%;
+    }
+    .rest-ring-circle-bg {
+      fill: transparent;
+      stroke: var(--border);
+      stroke-width: 8;
+    }
+    .rest-ring-circle {
+      fill: transparent;
+      stroke: var(--secondary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 716; /* 2*pi*r where r=114 approx 716 */
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .rest-time-number {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 120px;
+      color: var(--secondary);
+      line-height: 1;
+      text-shadow: 0 0 20px var(--secondary-glow);
+    }
+    .rest-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.4em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .rest-quote {
+      font-size: 1.2rem;
+      font-weight: 300;
+      color: white;
+      margin-bottom: 60px;
+      opacity: 0.9;
+    }
+    .btn-skip-rest {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      text-decoration: underline;
+      padding: 12px;
+    }
+
+    /* MÓDULO 2: REGISTRO (Glassmorphism) */
+    #registro { animation: fadeInUp 0.4s ease-out 0.3s both; }
+    .registry-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .input-float {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .input-float input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid var(--border);
+      color: white;
+      padding: 20px 16px 12px 16px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .input-float input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+      background: rgba(255,255,255,0.08);
+    }
+    .input-float label {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: all 0.2s ease-out;
+    }
+    .input-float input:focus + label,
+    .input-float input:not(:placeholder-shown) + label {
+      top: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .input-suffix {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    #alerta-registro { 
+      display: none; 
+      background: rgba(255, 61, 87, 0.1); 
+      border-left: 3px solid var(--danger); 
+      padding: 12px 16px; 
+      border-radius: 8px; 
+      margin-bottom: 24px; 
+      color: var(--danger); 
+      font-size: 0.9rem; 
+      font-weight: 500;
+    }
+
+    /* MÓDULO 4: HISTORIAL (Feed cards) */
+    #historial { animation: fadeInUp 0.4s ease-out 0.4s both; }
+    #historial-feed { display: flex; flex-direction: column; gap: 12px; }
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.2s;
+    }
+    .history-card:hover { transform: translateX(4px); }
+    .hc-left { display: flex; flex-direction: column; gap: 4px; }
+    .hc-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 6px;}
+    .badge-hoy { background: var(--primary); color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; }
+    .hc-peso { font-family: 'Bebas Neue', cursive; font-size: 28px; line-height: 1; color: var(--text-main); }
+    .hc-cintura { font-size: 0.85rem; color: var(--text-muted); display:flex; align-items:center; gap:4px; margin-top: 2px;}
+    .hc-right { text-align: right; }
+    .badge-trend { padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
+    .trend-down { background: rgba(0,230,118,0.1); color: var(--success); }
+    .trend-up { background: rgba(255,61,87,0.1); color: var(--danger); }
+    .trend-flat { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+
+    /* CONFETTI */
+    .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10000; display: none; }
+    .confetti-piece { position: absolute; width: 10px; height: 30px; background: #ffd300; top: -10%; opacity: 0; }
+
+    /* BOTTOM NAV NAVBAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      z-index: 50;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .nav-item.active, .nav-item:hover { color: var(--primary); }
+    .nav-icon { font-size: 1.2rem; }
+
+  </style>
+</head>
+<body>
+
+  <div id="motivacion-banner"></div>
+
+  <div class="desktop-container">
+    <!-- MÓDULO 1: DASHBOARD HERO -->
+    <section id="dashboard" class="hero-dashboard">
+      <div class="hero-bg" id="hero-bg"></div>
+      <div class="hero-content">
+        <div class="fase-nombre" id="lbl-fase">Adaptación</div>
+        <div class="semana-titulo" id="lbl-semana">SEMANA 1</div>
+        <div class="progress-labels-top">
+          <span class="progress-text" id="lbl-progreso">0 kg perdidos · 8 kg restantes</span>
+        </div>
+        <div class="hero-progress-wrapper">
+          <div class="progress-container">
+            <div class="progress-fill" id="progress-fill">
+              <div class="progress-cursor"></div>
+            </div>
+          </div>
+          <div class="progress-labels-bottom">
+            <span>76 KG</span>
+            <span>68 KG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: ENTRENAMIENTO -->
+    <section id="entrenamiento">
+      <h2>Entrenamiento de Hoy</h2>
+      
+      <div id="estado-entrenamiento">
+        <div class="info-entrenamiento">
+          <span id="lbl-vuelta">Vuelta 1 / 3</span>
+          <span id="lbl-ejercicio-idx">Ej 1 / 5</span>
+        </div>
+        
+        <div class="ejercicio-card" id="card-ejercicio">
+          <div class="ej-img-wrapper">
+            <img src="" alt="Ejercicio" class="ej-img" id="img-ejercicio" loading="lazy">
+            <div class="ej-img-overlay"></div>
+            <span class="musculo-tag" id="lbl-musculo">PIERNAS</span>
+          </div>
+          
+          <div class="ej-content-wrapper">
+            <div class="ejercicio-nombre" id="lbl-ejercicio">Sentadillas</div>
+            <div class="ejercicio-cantidad" id="lbl-cantidad">15 reps</div>
+            <div class="timer-gigante" id="lbl-timer">30</div>
+            
+            <div class="ej-tip" id="lbl-tip">💡 Rodillas alineadas con los pies...</div>
+            
+            <button class="btn btn-primary" id="btn-listo" onclick="siguientePaso()">¡LISTO!</button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="entrenamiento-completado" style="display: none; text-align: center; padding: 40px 0; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border);">
+        <h3 style="font-family: 'Bebas Neue', cursive; color: var(--success); font-size: 3rem; margin-bottom: 8px;">¡SESIÓN COMPLETADA! 🎉</h3>
+        <p style="color: var(--text-muted); margin-bottom: 32px; font-size:1.1rem;">Has sumado otro día de éxito a tu reto.</p>
+        <button class="btn btn-outline" style="margin: 0 auto; width: 60%" onclick="reiniciarEntrenamiento()">Repetir Sesión</button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: REGISTRO -->
+    <section id="registro">
+      <h2>Registro de Progreso</h2>
+      
+      <div class="registry-card">
+        <div id="alerta-registro">⚠️ Baja el ritmo. Prioriza proteína.</div>
+        
+        <div class="input-float">
+          <input type="number" id="inp-peso" inputmode="decimal" step="0.1" placeholder=" ">
+          <label for="inp-peso">Peso actual</label>
+          <span class="input-suffix">kg</span>
+        </div>
+        <div class="input-float">
+          <input type="number" id="inp-cintura" inputmode="decimal" step="0.5" placeholder=" ">
+          <label for="inp-cintura">Cintura</label>
+          <span class="input-suffix">cm</span>
+        </div>
+        <button class="btn btn-success" style="width:100%; margin-top:8px;" onclick="guardarProgreso()">GUARDAR PROGRESO</button>
+      </div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section id="historial">
+      <h2>Evolución</h2>
+      <div id="historial-feed"></div>
+      <button class="btn btn-outline" style="border-color: var(--border); color: var(--text-muted);" onclick="exportarCSV()">Exportar a CSV</button>
+    </section>
+  </div>
+
+  <div class="confetti" id="confetti-container"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="#dashboard" class="nav-item active" onclick="activateNav(this)">
+      <span class="nav-icon">🏠</span>
+      <span>Inicio</span>
+    </a>
+    <a href="#entrenamiento" class="nav-item" onclick="activateNav(this)">
+      <span class="nav-icon">💪</span>
+      <span>Entrena</span>
+    </a>
+    <a href="#registro" class="nav-item" onclick="activateNav(this)">
+      <span class="nav-icon">⚖️</span>
+      <span>Peso</span>
+    </a>
+    <a href="#historial" class="nav-item" onclick="activateNav(this)">
+      <span class="nav-icon">📊</span>
+      <span>Feed</span>
+    </a>
+  </nav>
+
+  <!-- REST OVERLAY MODAL -->
+  <div id="rest-overlay">
+    <div class="rest-title">DESCANSA</div>
+    <div class="rest-timer-ring">
+      <svg class="rest-ring-svg" viewBox="0 0 240 240">
+        <circle class="rest-ring-circle-bg" cx="120" cy="120" r="114"></circle>
+        <circle id="rest-svg-circle" class="rest-ring-circle" cx="120" cy="120" r="114"></circle>
+      </svg>
+      <div id="lbl-timer-modal" class="rest-time-number">30</div>
+    </div>
+    <div class="rest-quote" id="rest-quote">Respira profundo...</div>
+    <button class="btn-skip-rest" onclick="skipRest()">Saltar descanso</button>
+  </div>
+
+  <script>
+    // Parallax logic for Hero
+    window.addEventListener('scroll', () => {
+      const heroBg = document.getElementById('hero-bg');
+      if(heroBg) {
+        const scrolled = window.scrollY;
+        // only subtle translateY
+        heroBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+      }
+    });
+
+    function activateNav(el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // Datos Extendidos (Imágenes y Tips)
+    const IMAGES = {
+      sq: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80",
+      pu: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80",
+      lu: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&q=80",
+      mc: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=600&q=80",
+      pl: "https://images.unsplash.com/photo-1534438138766-8ee4ecbddd13?w=600&q=80"
+    };
+
+    const TIPS = {
+      sq: "💡 Rodillas alineadas con los pies. Baja hasta 90° o más.",
+      pu: "💡 Cuerpo recto como tabla. No dejes caer las caderas.",
+      lu: "💡 Paso largo, rodilla trasera casi toca el suelo.",
+      mc: "💡 Mantén las caderas bajas. Ritmo constante, no explosivo.",
+      pl: "💡 Aprieta abdomen y glúteos. Respira con normalidad."
+    };
+
+    const MOTIVATIONAL_QUOTES = [
+      "Hidrátate ahora 💧", 
+      "Respira profundo...", 
+      "El músculo crece aquí 🔥", 
+      "Ya casi, un poco más ⚡"
+    ];
+
+    // DATOS MAESTROS
+    const initDateStr = localStorage.getItem('fechaInicio');
+    if (!initDateStr) {
+      localStorage.setItem('fechaInicio', new Date().toISOString());
+    }
+
+    const PLAN = {
+      usuario: { 
+        pesoInicial: 76, 
+        pesoObjetivo: 68, 
+        fechaInicio: localStorage.getItem('fechaInicio') 
+      },
+      fases: [
+        { fase: 1, nombre: "Adaptación", semanas: [1,2,3,4], vueltas: 3, descanso: 90,
+          ejercicios: [
+            { id:"sq", nombre:"Sentadillas", cantidad:"15 reps", tipo:"fuerza", musculo:"PIERNAS" },
+            { id:"pu", nombre:"Flexiones",   cantidad:"10 reps", tipo:"fuerza", musculo:"PECHO" },
+            { id:"lu", nombre:"Zancadas",    cantidad:"10 por pierna", tipo:"fuerza", musculo:"GLÚTEOS" },
+            { id:"mc", nombre:"Escaladores", cantidad:30, tipo:"cardio", musculo:"CARDIO" },
+            { id:"pl", nombre:"Plancha",     cantidad:30, tipo:"core",   musculo:"CORE" }
+          ]
+        },
+        { fase: 2, nombre: "Quema Intensiva", semanas: [5,6,7,8], vueltas: 4, descanso: 60,
+          ejercicios: [
+            { id:"sq", nombre:"Sentadillas", cantidad:"20 reps", tipo:"fuerza", musculo:"PIERNAS" },
+            { id:"pu", nombre:"Flexiones",   cantidad:"12 reps", tipo:"fuerza", musculo:"PECHO" },
+            { id:"lu", nombre:"Zancadas",    cantidad:"12 por pierna", tipo:"fuerza", musculo:"GLÚTEOS" },
+            { id:"mc", nombre:"Escaladores", cantidad:45, tipo:"cardio", musculo:"CARDIO" },
+            { id:"pl", nombre:"Plancha",     cantidad:45, tipo:"core",   musculo:"CORE" }
+          ]
+        },
+        { fase: 3, nombre: "Definición", semanas: [9,10,11,12], vueltas: 5, descanso: 45,
+          ejercicios: [
+            { id:"sq", nombre:"Sentadillas", cantidad:"25 reps", tipo:"fuerza", musculo:"PIERNAS" },
+            { id:"pu", nombre:"Flexiones",   cantidad:"15 reps", tipo:"fuerza", musculo:"PECHO" },
+            { id:"lu", nombre:"Zancadas",    cantidad:"15 por pierna", tipo:"fuerza", musculo:"GLÚTEOS" },
+            { id:"mc", nombre:"Escaladores", cantidad:60, tipo:"cardio", musculo:"CARDIO" },
+            { id:"pl", nombre:"Plancha",     cantidad:60, tipo:"core",   musculo:"CORE" }
+          ]
+        }
+      ]
+    };
+
+    // SW Register
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(e => console.error(e));
+      });
+    }
+
+    // STATE
+    let currentVuelta = 1;
+    let currentEjIdx = 0;
+    let isResting = false;
+    let timerInterval = null;
+    let wakeLock = null;
+    let restSkipCallback = null; // For modal skip button
+
+    // AUDIO API
+    function beep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.4);
+      } catch(e) {}
+    }
+
+    // WAKE LOCK
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+        } catch (err) {}
+      }
+    }
+    async function releaseWakeLock() {
+      if (wakeLock !== null) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    }
+
+    // FECHAS & CORE logic
+    function obtenerSemanaActual() {
+      const inicio = new Date(PLAN.usuario.fechaInicio);
+      inicio.setHours(0,0,0,0);
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+      const dias = Math.floor((hoy - inicio) / (1000 * 60 * 60 * 24));
+      return Math.min(Math.floor(dias / 7) + 1, 12);
+    }
+
+    function obtenerFaseActual() {
+      const semana = obtenerSemanaActual();
+      return PLAN.fases.find(f => f.semanas.includes(semana)) || PLAN.fases[0];
+    }
+
+    function getHistorial() {
+      return JSON.parse(localStorage.getItem('historial_fitness') || '[]');
+    }
+
+    function getUltimoPeso() {
+      const hist = getHistorial();
+      if (hist.length === 0) return PLAN.usuario.pesoInicial;
+      return hist[hist.length - 1].peso;
+    }
+
+    function getSesiones() {
+      return JSON.parse(localStorage.getItem('sesiones_completadas') || '[]');
+    }
+
+    // INIT
+    function initDashboard() {
+      const semana = obtenerSemanaActual();
+      const fase = obtenerFaseActual();
+      document.getElementById('lbl-semana').innerText = `SEMANA ${semana}`;
+      document.getElementById('lbl-fase').innerText = fase.nombre;
+      
+      const ultimoPeso = getUltimoPeso();
+      actualizarBarra(ultimoPeso);
+      verificarMotivacion();
+      renderHistorial();
+      renderEntrenamiento();
+    }
+
+    function actualizarBarra(pesoActual) {
+      const meta = PLAN.usuario.pesoObjetivo;
+      const inicio = PLAN.usuario.pesoInicial;
+      const perdidos = Math.max(0, inicio - pesoActual);
+      
+      let pct = 0;
+      if (inicio !== meta) {
+        pct = Math.min(Math.max(((inicio - pesoActual) / (inicio - meta)) * 100, 0), 100);
+      }
+      const rest = Math.max(0, pesoActual - meta);
+      const fill = document.getElementById('progress-fill');
+      // trigger transition
+      setTimeout(() => {fill.style.width = pct + '%';}, 100);
+      
+      if (pesoActual <= meta) {
+        fill.style.background = 'var(--success)';
+        document.getElementById('lbl-progreso').innerText = `¡META ALCANZADA!`;
+        lanzarConfetti();
+      } else {
+        document.getElementById('lbl-progreso').innerText = `${perdidos.toFixed(1)} kg perdidos · ${rest.toFixed(1)} kg restantes`;
+      }
+    }
+
+    function lanzarConfetti() {
+      const container = document.getElementById('confetti-container');
+      if (container.children.length > 0) return;
+      container.style.display = 'block';
+      for(let i=0; i<60; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.backgroundColor = ['#ff6b2b', '#00d4ff', '#00e676', '#ffd300'][Math.floor(Math.random()*4)];
+        el.style.animation = `fall ${Math.random()*2 + 2}s linear infinite`;
+        el.style.animationDelay = `${Math.random()}s`;
+        container.appendChild(el);
+      }
+      if (!document.querySelector('#confetti-style')) {
+        const style = document.createElement('style');
+        style.id = 'confetti-style';
+        style.innerHTML = `@keyframes fall { 0% { opacity:1; top:-10%; transform:translateX(0) rotateX(0) rotateY(0); } 100% { opacity:0; top:110%; transform:translateX(${Math.random()*100 - 50}px) rotateX(360deg) rotateY(360deg); } }`;
+        document.head.appendChild(style);
+      }
+    }
+
+    function verificarMotivacion() {
+      const sesiones = getSesiones();
+      const hace7Dias = new Date();
+      hace7Dias.setDate(hace7Dias.getDate() - 7);
+      
+      const recientes = sesiones.filter(s => new Date(s.fecha) >= hace7Dias);
+      if (recientes.length >= 3) {
+        const banner = document.getElementById('motivacion-banner');
+        if (banner.style.display === 'block') return; 
+        
+        const msgs = [
+          "¡Semana Implacable! 🔥 Estás más cerca de los 68 kg.",
+          "¡Objetivo Cumplido! 🚀 Tu disciplina le gana a la barriga.",
+          "¡Brutal! ⚡ El progreso es inevitable."
+        ];
+        banner.innerText = msgs[Math.floor(Math.random() * msgs.length)];
+        banner.style.display = 'block';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        setTimeout(() => { 
+          banner.style.animation = 'slideDown 0.5s reverse forwards';
+          setTimeout(() => banner.style.display = 'none', 500); 
+        }, 5000);
+      }
+    }
+
+    // ------------- Módulo 2 -------------
+    function guardarProgreso() {
+      const inpPeso = document.getElementById('inp-peso');
+      const inpCintura = document.getElementById('inp-cintura');
+      const peso = parseFloat(inpPeso.value.replace(',','.'));
+      const cintura = parseFloat(inpCintura.value.replace(',','.'));
+      
+      if (!peso || peso < 30 || peso > 200) {
+        alert("Introduce un peso válido.");
+        return;
+      }
+
+      const hist = getHistorial();
+      let mostrarAlerta = false;
+      
+      if (hist.length > 0) {
+        const ul = hist[hist.length - 1];
+        if (ul.peso - peso >= 1.5) mostrarAlerta = true;
+      }
+
+      const alerta = document.getElementById('alerta-registro');
+      if (mostrarAlerta) {
+        alerta.style.display = 'block';
+      } else {
+        alerta.style.display = 'none';
+      }
+
+      const registro = {
+         fecha: new Date().toISOString(),
+         fechaDisplay: new Date().toLocaleDateString('es-ES'),
+         peso: peso,
+         cintura: isNaN(cintura) ? 0 : cintura
+      };
+
+      hist.push(registro);
+      localStorage.setItem('historial_fitness', JSON.stringify(hist));
+      
+      inpPeso.value = '';
+      inpCintura.value = '';
+      
+      actualizarBarra(peso);
+      renderHistorial();
+    }
+
+    function renderHistorial() {
+      const hist = getHistorial();
+      const feed = document.getElementById('historial-feed');
+      feed.innerHTML = '';
+      
+      const docs = hist.slice(-5).reverse();
+      const today = new Date().toLocaleDateString('es-ES');
+
+      docs.forEach((d, i) => {
+        let trendHtml = `<div class="badge-trend trend-flat">➖</div>`;
+        if (i < docs.length - 1) {
+          const prev = docs[i+1];
+          if (d.peso < prev.peso) {
+            trendHtml = `<div class="badge-trend trend-down">📉 -${(prev.peso - d.peso).toFixed(1)} kg</div>`;
+          } else if (d.peso > prev.peso) {
+            trendHtml = `<div class="badge-trend trend-up">📈 +${(d.peso - prev.peso).toFixed(1)} kg</div>`;
+          }
+        }
+
+        const isHoy = (d.fechaDisplay === today && i === 0);
+        const hoyBadge = isHoy ? `<span class="badge-hoy">HOY</span>` : '';
+
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div class="hc-left">
+            <div class="hc-date">${d.fechaDisplay} ${hoyBadge}</div>
+            <div class="hc-peso">${d.peso.toFixed(1)} kg</div>
+            ${d.cintura ? `<div class="hc-cintura">📏 ${d.cintura} cm</div>` : ''}
+          </div>
+          <div class="hc-right">
+            ${trendHtml}
+          </div>
+        `;
+        feed.appendChild(card);
+      });
+    }
+
+    function exportarCSV() {
+      const hist = getHistorial();
+      if(hist.length === 0) return alert("No hay registros para exportar.");
+      
+      let csv = "Fecha,Peso (kg),Cintura (cm)\n";
+      hist.forEach(h => {
+        csv += `${h.fechaDisplay},${h.peso},${h.cintura||''}\n`;
+      });
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const today = new Date().toLocaleDateString('es-ES').replace(/\//g,'-');
+      a.download = `Mi_Progreso_68kg_${today}.csv`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ------------- Módulo 3 -------------
+    function renderEntrenamiento() {
+      document.getElementById('estado-entrenamiento').style.display = 'block';
+      document.getElementById('entrenamiento-completado').style.display = 'none';
+      const fase = obtenerFaseActual();
+      document.getElementById('lbl-vuelta').innerText = `Vuelta ${currentVuelta} / ${fase.vueltas}`;
+      document.getElementById('lbl-ejercicio-idx').innerText = `Ej ${currentEjIdx + 1} / ${fase.ejercicios.length}`;
+      
+      const ej = fase.ejercicios[currentEjIdx];
+      const card = document.getElementById('card-ejercicio');
+      card.className = 'ejercicio-card'; // Resets scale and glow classes
+      
+      document.getElementById('img-ejercicio').src = IMAGES[ej.id] || "";
+      document.getElementById('lbl-musculo').innerText = ej.musculo;
+      document.getElementById('lbl-ejercicio').innerText = ej.nombre;
+      document.getElementById('lbl-tip').innerText = TIPS[ej.id] || "";
+      
+      const lblCantidad = document.getElementById('lbl-cantidad');
+      const lblTimer = document.getElementById('lbl-timer');
+      const btn = document.getElementById('btn-listo');
+      
+      if (ej.tipo === 'cardio' || ej.tipo === 'core') {
+        lblCantidad.style.display = 'none';
+        lblTimer.style.display = 'block';
+        lblTimer.innerText = ej.cantidad;
+        btn.style.display = 'none';
+        
+        iniciarTimerInline(ej.cantidad, () => {
+          completarEfectoYPasar();
+        });
+      } else {
+        lblCantidad.style.display = 'block';
+        lblTimer.style.display = 'none';
+        lblCantidad.innerText = ej.cantidad;
+        btn.style.display = 'block';
+      }
+    }
+
+    function iniciarTimerInline(segs, callback) {
+      clearInterval(timerInterval);
+      requestWakeLock();
+      
+      let res = segs;
+      const timerLabel = document.getElementById('lbl-timer');
+      timerLabel.innerText = res;
+      
+      timerInterval = setInterval(() => {
+        res--;
+        if (res <= 0) {
+          clearInterval(timerInterval);
+          if (callback) callback();
+        } else {
+          timerLabel.innerText = res;
+        }
+      }, 1000);
+    }
+
+    // Modal Timer implementation
+    function iniciarTimerModal(segs, callback) {
+      clearInterval(timerInterval);
+      requestWakeLock();
+      
+      const modal = document.getElementById('rest-overlay');
+      const lbl = document.getElementById('lbl-timer-modal');
+      const svgCircle = document.getElementById('rest-svg-circle');
+      const quote = document.getElementById('rest-quote');
+      
+      modal.style.display = 'flex';
+      quote.innerText = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+      lbl.innerText = segs;
+      
+      const totalDash = 716;
+      svgCircle.style.transition = 'none';
+      svgCircle.style.strokeDashoffset = 0;
+      
+      // Delay transition to ensure initial state is rendered
+      setTimeout(()=>{ svgCircle.style.transition = 'stroke-dashoffset 1s linear'; }, 50);
+
+      let TotalTime = segs;
+      let res = segs;
+      
+      restSkipCallback = () => {
+        clearInterval(timerInterval);
+        modal.style.display = 'none';
+        if (callback) callback();
+      };
+
+      timerInterval = setInterval(() => {
+        res--;
+        if (res <= 0) {
+          clearInterval(timerInterval);
+          modal.style.display = 'none';
+          if (callback) callback();
+        } else {
+          lbl.innerText = res;
+          const offset = totalDash - (res / TotalTime) * totalDash;
+          svgCircle.style.strokeDashoffset = offset;
+        }
+      }, 1000);
+    }
+
+    function skipRest() {
+      if(restSkipCallback) restSkipCallback();
+    }
+
+    function completarEfectoYPasar() {
+      const card = document.getElementById('card-ejercicio');
+      card.classList.add('completado');
+      if (document.getElementById('btn-listo').style.display !== 'none') {
+        document.getElementById('btn-listo').innerText = '¡HECHO!';
+      }
+      setTimeout(() => {
+        siguientePasoLogica();
+      }, 600);
+    }
+
+    // Changed from onclick button directly so we get the visual effect first
+    // Note: Overriding button directly instead of modifying HTML if it breaks structure
+    window.siguientePaso = function() {
+      if(isResting) return;
+      completarEfectoYPasar();
+    };
+
+    function siguientePasoLogica() {
+      const fase = obtenerFaseActual();
+      isResting = true;
+      
+      let tiempoRest = 15;
+      let nextIsVueltaNueva = false;
+      let nextIsFinal = false;
+      
+      if (currentEjIdx === fase.ejercicios.length - 1) {
+        if (currentVuelta === fase.vueltas) {
+          nextIsFinal = true;
+        } else {
+          nextIsVueltaNueva = true;
+          tiempoRest = fase.descanso;
+        }
+      }
+
+      if (nextIsFinal) {
+        finalizarSesion();
+        return;
+      }
+
+      iniciarTimerModal(tiempoRest, () => {
+        beep(); 
+        setTimeout(beep, 500);
+        
+        isResting = false;
+        if (nextIsVueltaNueva) {
+          currentVuelta++;
+          currentEjIdx = 0;
+        } else {
+          currentEjIdx++;
+        }
+        renderEntrenamiento();
+        // smoothly scroll back to top of the card if it was far down
+        document.getElementById('entrenamiento').scrollIntoView({behavior: 'smooth', block: 'start'});
+      });
+    }
+
+    function finalizarSesion() {
+      isResting = false;
+      releaseWakeLock();
+      const fase = obtenerFaseActual();
+      const sesiones = getSesiones();
+      
+      sesiones.push({
+        id: "sesion-" + Date.now(),
+        fecha: new Date().toISOString(),
+        fase: fase.fase,
+        semana: obtenerSemanaActual()
+      });
+      localStorage.setItem('sesiones_completadas', JSON.stringify(sesiones));
+      
+      document.getElementById('estado-entrenamiento').style.display = 'none';
+      document.getElementById('entrenamiento-completado').style.display = 'block';
+      
+      verificarMotivacion();
+    }
+
+    function reiniciarEntrenamiento() {
+      currentVuelta = 1;
+      currentEjIdx = 0;
+      isResting = false;
+      renderEntrenamiento();
+    }
+
+    // ARRANQUE CORE
+    initDashboard();
+
+  </script>
+</body>
+</html>
