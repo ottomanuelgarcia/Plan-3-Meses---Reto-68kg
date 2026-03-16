@@ -1250,6 +1250,64 @@
     // ARRANQUE CORE
     initDashboard();
 
+    function confirmarResetTotal() {
+      // Primera confirmación
+      const paso1 = confirm("⚠️ ¿Borrar TODO el historial?\n\nEsto eliminará:\n• Registros de peso y cintura\n• Sesiones completadas\n• Fecha de inicio\n\nEsta acción NO se puede deshacer.");
+      
+      if (!paso1) return;
+
+      // Segunda confirmación (doble seguro para no hacerlo por accidente)
+      const paso2 = confirm("🔴 SEGUNDA CONFIRMACIÓN\n\n¿Estás 100% seguro?\nSe borrarán todos los datos.");
+      
+      if (!paso2) return;
+
+      // Borrar todas las claves del proyecto
+      const claves = [
+        'historial_fitness',
+        'sesiones_completadas', 
+        'fechaInicio',
+        'historial_peso',
+        'progreso_sesion',
+        'fase_actual'
+      ];
+
+      claves.forEach(clave => localStorage.removeItem(clave));
+
+      // Feedback visual antes de recargar
+      const btn = document.getElementById('btn-reset-total');
+      btn.innerText = '✅ Datos borrados. Recargando...';
+      btn.style.color = '#22c55e';
+      btn.style.borderColor = '#22c55e';
+      btn.style.opacity = '1';
+
+      // Recargar la página después de 1.5s para reiniciar todo el estado visual
+      setTimeout(() => location.reload(), 1500);
+    }
   </script>
+
+  <section id="zona-reset" style="margin-top: 60px; padding: 20px; text-align: center;">
+    <p style="color: #6b7a99; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px;">
+       Zona de desarrollo
+    </p>
+    <button id="btn-reset-total" onclick="confirmarResetTotal()"
+      style="
+        background: transparent;
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        padding: 10px 24px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.1em;
+        transition: all 0.2s;
+        opacity: 0.5;
+      "
+      onmouseover="this.style.opacity='1'; this.style.background='rgba(239,68,68,0.1)'"
+      onmouseout="this.style.opacity='0.5'; this.style.background='transparent'"
+    >
+      🗑️ BORRAR TODO EL HISTORIAL
+    </button>
+  </section>
 </body>
 </html>
